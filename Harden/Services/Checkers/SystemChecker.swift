@@ -215,15 +215,15 @@ struct SystemChecker {
             check.details = "Could not determine macOS version."
             return check
         }
-        let major = components[0]
-        // As of mid-2026, macOS 26 (Tahoe) is current, 15 (Sequoia) is previous
-        // We check against major version to flag significantly outdated systems
+        let current = Self.currentMacOSMajor(on: Date())
+        let behind = Self.releasesBehind(components[0], current: current)
         check.details = "Running macOS \(version)."
-        if major >= 26 {
+        if behind <= 0 {
             check.status = .pass
-        } else if major >= 15 {
+        } else if behind <= 2 {
+            // Apple ships security updates for the two previous major releases.
             check.status = .warning
-            check.details = "Running macOS \(version). A newer major version is available."
+            check.details = "Running macOS \(version). macOS \(current) is available."
             check.recommendation = "Open System Settings > General > Software Update to check for the latest macOS version."
         } else {
             check.status = .fail
@@ -231,6 +231,21 @@ struct SystemChecker {
             check.recommendation = "Open System Settings > General > Software Update and upgrade to the latest macOS."
         }
         return check
+    }
+
+    /// The macOS major version Apple currently ships. Since macOS 26 (2025), each release
+    /// is named for the following year and ships in mid-September. Switching over on
+    /// October 1 avoids flagging a Mac in the first weeks after a release.
+    static func currentMacOSMajor(on date: Date) -> Int {
+        let calendar = Calendar(identifier: .gregorian)
+        let year = calendar.component(.year, from: date) % 100
+        return calendar.component(.month, from: date) >= 10 ? year + 1 : year
+    }
+
+    /// How many major releases `major` is behind `current`. Version numbers jumped from
+    /// 15 to 26, so earlier versions are shifted to sit directly below 26.
+    static func releasesBehind(_ major: Int, current: Int) -> Int {
+        current - (major >= 26 ? major : major + 10)
     }
 
     private func checkFindMyMac() async -> SecurityCheck {

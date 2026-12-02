@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Harden
 
@@ -219,5 +220,33 @@ struct CommandOutputParsingTests {
         let result = NetworkChecker.promiscuousInterfaces(in: ifconfig)
         #expect(result.bridged == ["en1", "en2"])
         #expect(result.unexplained == ["en5"])
+    }
+}
+
+@Suite("macOS Version Tests")
+struct MacOSVersionTests {
+
+    private func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+    }
+
+    @Test("Current macOS follows the year, switching over on October 1")
+    func currentMajor() {
+        #expect(SystemChecker.currentMacOSMajor(on: date(2026, 6, 15)) == 26)
+        #expect(SystemChecker.currentMacOSMajor(on: date(2026, 9, 30)) == 26)
+        #expect(SystemChecker.currentMacOSMajor(on: date(2026, 10, 1)) == 27)
+        #expect(SystemChecker.currentMacOSMajor(on: date(2026, 12, 2)) == 27)
+        #expect(SystemChecker.currentMacOSMajor(on: date(2027, 3, 1)) == 27)
+    }
+
+    @Test("Releases behind counts across the jump from 15 to 26")
+    func releasesBehind() {
+        #expect(SystemChecker.releasesBehind(27, current: 27) == 0)
+        #expect(SystemChecker.releasesBehind(26, current: 27) == 1)
+        #expect(SystemChecker.releasesBehind(15, current: 27) == 2)
+        #expect(SystemChecker.releasesBehind(14, current: 27) == 3)
+        #expect(SystemChecker.releasesBehind(15, current: 26) == 1)
+        #expect(SystemChecker.releasesBehind(14, current: 26) == 2)
+        #expect(SystemChecker.releasesBehind(28, current: 27) == -1)
     }
 }
