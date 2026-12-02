@@ -157,7 +157,7 @@ Sparkle is pinned in **two** `Package.resolved` files that must stay in sync:
 - `Package.resolved` (SPM) — supplies `.build/artifacts/sparkle/Sparkle/bin/generate_appcast`, used by the release script
 - `Harden.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (Xcode) — decides which `Sparkle.framework` is embedded in the shipped app
 
-To upgrade, run `swift package update`, then update the Xcode pin to the same version and revision. The `originHash` is the same in both files and does not change.
+To upgrade, run `swift package update`, then update the Xcode pin to the same version and revision. Leave `originHash` alone: the two files have different values because SPM and Xcode hash different inputs, and a version bump changes neither.
 
 Appcast feed: `https://subversivesoftware.org/updates/harden/appcast.xml`
 
