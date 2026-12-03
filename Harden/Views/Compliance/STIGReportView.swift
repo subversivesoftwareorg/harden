@@ -34,7 +34,7 @@ struct STIGReportView: View {
                 Text("STIG Compliance")
                     .font(.title2)
                     .fontWeight(.bold)
-                Text(STIGMapping.stigVersion)
+                Text(STIGMapping.current.label())
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -184,7 +184,7 @@ struct STIGReportView: View {
         var entries: [STIGEntry] = []
         var seenStigIDs: Set<String> = []
 
-        for (checkID, refs) in STIGMapping.catalog.sorted(by: { $0.key < $1.key }) {
+        for (checkID, refs) in STIGMapping.current.rules.sorted(by: { $0.key < $1.key }) {
             let check = checkMap[checkID]
             for ref in refs {
                 guard !seenStigIDs.contains(ref.id) else { continue }

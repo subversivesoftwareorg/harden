@@ -140,7 +140,7 @@ enum ComplianceReportGenerator {
         // STIG compliance section
         html += """
         <h2>DISA STIG Compliance</h2>
-        <p>\(STIGMapping.stigVersion) &mdash; \(stigPassing)/\(stigEntries.count) rules compliant (\(stigEntries.isEmpty ? 0 : stigPassing * 100 / stigEntries.count)%)</p>
+        <p>\(escapeHTML(STIGMapping.current.label())) &mdash; \(stigPassing)/\(stigEntries.count) rules compliant (\(stigEntries.isEmpty ? 0 : stigPassing * 100 / stigEntries.count)%)</p>
         <table>
         <thead><tr><th>Status</th><th>STIG ID</th><th>Description</th><th>Severity</th></tr></thead>
         <tbody>
@@ -156,7 +156,7 @@ enum ComplianceReportGenerator {
         // CIS compliance section
         html += """
         <h2>CIS Benchmark Compliance</h2>
-        <p>\(CISMapping.cisVersion) &mdash; \(cisPassing)/\(cisEntries.count) rules compliant (\(cisEntries.isEmpty ? 0 : cisPassing * 100 / cisEntries.count)%)</p>
+        <p>\(escapeHTML(CISMapping.current.label())) &mdash; \(cisPassing)/\(cisEntries.count) rules compliant (\(cisEntries.isEmpty ? 0 : cisPassing * 100 / cisEntries.count)%)</p>
         <table>
         <thead><tr><th>Status</th><th>CIS #</th><th>Description</th><th>Level</th></tr></thead>
         <tbody>
@@ -231,7 +231,7 @@ enum ComplianceReportGenerator {
         var entries: [FrameworkEntry] = []
         var seen: Set<String> = []
 
-        for (checkID, refs) in STIGMapping.catalog.sorted(by: { $0.key < $1.key }) {
+        for (checkID, refs) in STIGMapping.current.rules.sorted(by: { $0.key < $1.key }) {
             let check = checkMap[checkID]
             for ref in refs {
                 guard !seen.contains(ref.id) else { continue }
@@ -250,7 +250,7 @@ enum ComplianceReportGenerator {
         var entries: [FrameworkEntry] = []
         var seen: Set<String> = []
 
-        for (checkID, refs) in CISMapping.catalog.sorted(by: { $0.key < $1.key }) {
+        for (checkID, refs) in CISMapping.current.rules.sorted(by: { $0.key < $1.key }) {
             let check = checkMap[checkID]
             for ref in refs {
                 guard !seen.contains(ref.id) else { continue }

@@ -1,9 +1,7 @@
 import Foundation
 
-/// Central catalog mapping Harden check IDs to CIS Benchmark references.
-///
-/// All rule IDs verified against CIS Apple macOS 15.0 Sequoia
-/// Benchmark v1.1.0 (2025-06-02).
+/// Central catalogs mapping Harden check IDs to CIS Benchmark references,
+/// one per macOS version.
 ///
 /// Source: Center for Internet Security (CIS).
 /// Licensed under CC BY-NC-SA 4.0 — titles below are original
@@ -12,9 +10,16 @@ import Foundation
 /// - CIS Benchmarks: https://www.cisecurity.org/benchmark/apple_os
 enum CISMapping {
 
-    static let cisVersion = "CIS Apple macOS 15.0 Sequoia Benchmark v1.1.0"
+    static let catalogs = [macOS15]
 
-    static let catalog: [String: [CISReference]] = [
+    /// The CIS Benchmark for the macOS this Mac runs, or the closest one Harden has.
+    static var current: ComplianceCatalog<CISReference> {
+        .select(from: catalogs, for: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+    }
+
+    /// All rule IDs verified against CIS Apple macOS 15.0 Sequoia
+    /// Benchmark v1.1.0 (2025-06-02).
+    static let macOS15 = ComplianceCatalog<CISReference>(name: "CIS Apple macOS 15.0 Sequoia Benchmark v1.1.0", macOSMajor: 15, rules: [
         // ── Section 1 · Updates ───────────────────────────────────
         "system.osversion": [
             CISReference(id: "1.1", title: "Verify all Apple-supplied software is up to date", level: "L1"),
@@ -264,5 +269,5 @@ enum CISMapping {
         "apps.terminal.securekeyboard": [
             CISReference(id: "6.4.1", title: "Enable Secure Keyboard Entry in Terminal", level: "L1"),
         ],
-    ]
+    ])
 }

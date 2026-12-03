@@ -91,7 +91,7 @@ Checks run without root, which rules out some obvious commands:
 
 Two checks don't shell out. `network.wifi.open` uses CoreWLAN (`CWNetworkProfile.security`): saved networks moved to the root-only `/Library/Preferences/com.apple.wifi.known-networks.plist`, and no unprivileged command reads their security type. The app is not sandboxed, so CoreWLAN works in both the GUI and `--agent` mode. The Safari checks read Safari's container plist directly, because Safari is sandboxed and `defaults read com.apple.Safari` doesn't see its settings. That read needs Full Disk Access; without it the Safari checks report unknown.
 
-After all checkers run, the `SecurityScanner` enriches each check with STIG references from `STIGMapping.catalog` and CIS references from `CISMapping.catalog`. This keeps compliance metadata centralized rather than scattered across checkers.
+After all checkers run, the `SecurityScanner` enriches each check with STIG references from `STIGMapping.current` and CIS references from `CISMapping.current`. This keeps compliance metadata centralized rather than scattered across checkers. Each framework has one `ComplianceCatalog` per macOS version (`STIGMapping.catalogs`); `current` picks the one for the running macOS, or the closest one when Harden has none for it, and the Compliance tab and reports label that fallback.
 
 ### Adding a New Check
 

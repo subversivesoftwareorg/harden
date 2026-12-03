@@ -35,7 +35,7 @@ struct CISReportView: View {
                 Text("CIS Benchmark Compliance")
                     .font(.title2)
                     .fontWeight(.bold)
-                Text(CISMapping.cisVersion)
+                Text(CISMapping.current.label())
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -216,7 +216,7 @@ struct CISReportView: View {
         var entries: [CISEntry] = []
         var seenCISIDs: Set<String> = []
 
-        for (checkID, refs) in CISMapping.catalog.sorted(by: { $0.key < $1.key }) {
+        for (checkID, refs) in CISMapping.current.rules.sorted(by: { $0.key < $1.key }) {
             let check = checkMap[checkID]
             for ref in refs {
                 guard !seenCISIDs.contains(ref.id) else { continue }

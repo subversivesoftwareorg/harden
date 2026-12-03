@@ -44,56 +44,46 @@ struct SnoozeDurationTests {
 @Suite("STIG Mapping Tests")
 struct STIGMappingTests {
 
-    @Test("Catalog is not empty")
-    func catalogNotEmpty() {
-        #expect(!STIGMapping.catalog.isEmpty)
+    @Test("Every catalog has rules and names its macOS version")
+    func catalogsNamed() {
+        #expect(!STIGMapping.catalogs.isEmpty)
+        for catalog in STIGMapping.catalogs {
+            #expect(!catalog.rules.isEmpty, "\(catalog.name) has no rules")
+            #expect(catalog.name.contains("macOS \(catalog.macOSMajor)"),
+                    "\(catalog.name) should name macOS \(catalog.macOSMajor)")
+        }
+    }
+
+    @Test("Each macOS version has one STIG catalog")
+    func oneCatalogPerVersion() {
+        let versions = STIGMapping.catalogs.map(\.macOSMajor)
+        #expect(Set(versions).count == versions.count)
     }
 
     @Test("All STIG references have valid fields")
     func referenceFields() {
-        for (checkID, refs) in STIGMapping.catalog {
-            #expect(!checkID.isEmpty)
-            for ref in refs {
-                #expect(!ref.id.isEmpty, "STIG ID empty for check \(checkID)")
-                #expect(ref.id.hasPrefix("APPL-15-"), "STIG ID \(ref.id) should start with APPL-15-")
-                #expect(!ref.title.isEmpty, "Title empty for \(ref.id)")
-                #expect(["CAT I", "CAT II", "CAT III"].contains(ref.severity),
-                        "Invalid severity '\(ref.severity)' for \(ref.id)")
-            }
-        }
-    }
-
-    @Test("No duplicate STIG IDs across different checks")
-    func noDuplicateStigIDs() {
-        var seen: [String: String] = [:]
-        for (checkID, refs) in STIGMapping.catalog {
-            for ref in refs {
-                if let existing = seen[ref.id] {
-                    // Allow the same STIG ID to map to related checks (e.g., sharing.remotelogin and sharing.screensharing)
-                    // but flag truly unexpected duplicates
-                    _ = existing
+        for catalog in STIGMapping.catalogs {
+            for (checkID, refs) in catalog.rules {
+                #expect(!checkID.isEmpty)
+                for ref in refs {
+                    #expect(ref.id.hasPrefix("APPL-\(catalog.macOSMajor)-"),
+                            "STIG ID \(ref.id) in \(catalog.name) should start with APPL-\(catalog.macOSMajor)-")
+                    #expect(!ref.title.isEmpty, "Title empty for \(ref.id)")
+                    #expect(["CAT I", "CAT II", "CAT III"].contains(ref.severity),
+                            "Invalid severity '\(ref.severity)' for \(ref.id)")
                 }
-                seen[ref.id] = checkID
             }
         }
-        #expect(seen.count > 20, "Expected at least 20 unique STIG IDs")
     }
 
     @Test("Minimum STIG coverage")
     func minimumCoverage() {
-        #expect(STIGMapping.catalog.count >= 25, "Expected at least 25 checks mapped to STIGs")
-    }
-
-    @Test("CAT I rules are present")
-    func catIRulesPresent() {
-        let catICount = STIGMapping.catalog.values.flatMap { $0 }.filter { $0.severity == "CAT I" }.count
-        #expect(catICount >= 4, "Expected at least 4 CAT I rules")
-    }
-
-    @Test("STIG version is set")
-    func stigVersionSet() {
-        #expect(!STIGMapping.stigVersion.isEmpty)
-        #expect(STIGMapping.stigVersion.contains("macOS 15"))
+        for catalog in STIGMapping.catalogs {
+            let refs = catalog.rules.values.flatMap { $0 }
+            #expect(catalog.rules.count >= 25, "Expected at least 25 checks mapped in \(catalog.name)")
+            #expect(Set(refs.map(\.id)).count > 20, "Expected at least 20 unique STIG IDs in \(catalog.name)")
+            #expect(refs.filter { $0.severity == "CAT I" }.count >= 4, "Expected at least 4 CAT I rules in \(catalog.name)")
+        }
     }
 
     @Test("STIGReference is identifiable by its ID")
@@ -115,33 +105,42 @@ struct STIGMappingTests {
 @Suite("CIS Mapping Tests")
 struct CISMappingTests {
 
-    @Test("Catalog is not empty")
-    func catalogNotEmpty() {
-        #expect(!CISMapping.catalog.isEmpty)
+    @Test("Every catalog has rules and names its macOS version")
+    func catalogsNamed() {
+        #expect(!CISMapping.catalogs.isEmpty)
+        for catalog in CISMapping.catalogs {
+            #expect(!catalog.rules.isEmpty, "\(catalog.name) has no rules")
+            #expect(catalog.name.contains("macOS \(catalog.macOSMajor)"),
+                    "\(catalog.name) should name macOS \(catalog.macOSMajor)")
+        }
+    }
+
+    @Test("Each macOS version has one CIS catalog")
+    func oneCatalogPerVersion() {
+        let versions = CISMapping.catalogs.map(\.macOSMajor)
+        #expect(Set(versions).count == versions.count)
     }
 
     @Test("All CIS references have valid fields")
     func referenceFields() {
-        for (checkID, refs) in CISMapping.catalog {
-            #expect(!checkID.isEmpty)
-            for ref in refs {
-                #expect(!ref.id.isEmpty, "CIS ID empty for check \(checkID)")
-                #expect(!ref.title.isEmpty, "Title empty for CIS \(ref.id)")
-                #expect(["L1", "L2"].contains(ref.level),
-                        "Invalid level '\(ref.level)' for CIS \(ref.id)")
+        for catalog in CISMapping.catalogs {
+            for (checkID, refs) in catalog.rules {
+                #expect(!checkID.isEmpty)
+                for ref in refs {
+                    #expect(!ref.id.isEmpty, "CIS ID empty for check \(checkID) in \(catalog.name)")
+                    #expect(!ref.title.isEmpty, "Title empty for CIS \(ref.id) in \(catalog.name)")
+                    #expect(["L1", "L2"].contains(ref.level),
+                            "Invalid level '\(ref.level)' for CIS \(ref.id) in \(catalog.name)")
+                }
             }
         }
     }
 
     @Test("Minimum CIS coverage")
     func minimumCoverage() {
-        #expect(CISMapping.catalog.count >= 50, "Expected at least 50 checks mapped to CIS rules")
-    }
-
-    @Test("CIS version is set")
-    func cisVersionSet() {
-        #expect(!CISMapping.cisVersion.isEmpty)
-        #expect(CISMapping.cisVersion.contains("macOS 15"))
+        for catalog in CISMapping.catalogs {
+            #expect(catalog.rules.count >= 50, "Expected at least 50 checks mapped in \(catalog.name)")
+        }
     }
 
     @Test("CISReference is identifiable by its ID")
@@ -154,6 +153,51 @@ struct CISMappingTests {
     func applicationsCategoryExists() {
         #expect(!CheckCategory.applications.rawValue.isEmpty)
         #expect(!CheckCategory.applications.icon.isEmpty)
+    }
+}
+
+@Suite("Compliance Catalog Selection Tests")
+struct ComplianceCatalogSelectionTests {
+
+    private let catalogs = [14, 15, 26].map {
+        ComplianceCatalog<String>(name: "Benchmark for macOS \($0)", macOSMajor: $0, rules: [:])
+    }
+
+    @Test("An exact match wins")
+    func exactMatch() {
+        #expect(ComplianceCatalog<String>.select(from: catalogs, for: 15).macOSMajor == 15)
+        #expect(ComplianceCatalog<String>.select(from: catalogs, for: 26).macOSMajor == 26)
+    }
+
+    @Test("A newer macOS gets the newest older catalog")
+    func newerMacOS() {
+        #expect(ComplianceCatalog<String>.select(from: catalogs, for: 27).macOSMajor == 26)
+    }
+
+    @Test("An older macOS gets the oldest catalog")
+    func olderMacOS() {
+        #expect(ComplianceCatalog<String>.select(from: catalogs, for: 13).macOSMajor == 14)
+    }
+
+    @Test("The label notes when the catalog is for a different macOS")
+    func label() {
+        #expect(catalogs[2].label(runningMacOS: 26) == "Benchmark for macOS 26")
+        #expect(catalogs[2].label(runningMacOS: 27) == "Benchmark for macOS 26 (closest available for macOS 27)")
+    }
+
+    @Test("Every mapped check ID is a real Harden check")
+    func mappedChecksExist() {
+        let checkIDs = Set(CheckGuideEntry.all.map(\.id))
+        for catalog in STIGMapping.catalogs {
+            for checkID in catalog.rules.keys {
+                #expect(checkIDs.contains(checkID), "\(catalog.name) maps unknown check \(checkID)")
+            }
+        }
+        for catalog in CISMapping.catalogs {
+            for checkID in catalog.rules.keys {
+                #expect(checkIDs.contains(checkID), "\(catalog.name) maps unknown check \(checkID)")
+            }
+        }
     }
 }
 

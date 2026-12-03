@@ -12,6 +12,27 @@ struct CISReference: Codable, Identifiable {
     let level: String
 }
 
+/// One published benchmark (a STIG or CIS release) for one macOS version,
+/// mapping Harden check IDs to its rules.
+struct ComplianceCatalog<Reference> {
+    let name: String
+    let macOSMajor: Int
+    let rules: [String: [Reference]]
+
+    /// The catalog for `major`. If there is none, the newest catalog for an older
+    /// macOS, or failing that the oldest one for a newer macOS.
+    static func select(from catalogs: [Self], for major: Int) -> Self {
+        catalogs.first { $0.macOSMajor == major }
+            ?? catalogs.filter { $0.macOSMajor < major }.max { $0.macOSMajor < $1.macOSMajor }
+            ?? catalogs.min { $0.macOSMajor < $1.macOSMajor }!
+    }
+
+    /// The benchmark name, noting when it was written for a different macOS than this Mac runs.
+    func label(runningMacOS major: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion) -> String {
+        major == macOSMajor ? name : "\(name) (closest available for macOS \(major))"
+    }
+}
+
 enum CheckStatus: String, Codable {
     case pass
     case fail
