@@ -1,9 +1,7 @@
 import Foundation
 
-/// Central catalog mapping Harden check IDs to DISA STIG references.
-///
-/// All STIG IDs verified against Apple macOS 15 (Sequoia) STIG V1R7
-/// via stigaview.com (2026-04-07).
+/// Central catalogs mapping Harden check IDs to DISA STIG references,
+/// one per macOS version.
 ///
 /// Source: Defense Information Systems Agency (DISA).
 /// Shell-based compliance checks informed by the NIST macOS Security
@@ -14,9 +12,16 @@ import Foundation
 /// - STIG Viewer: https://stigaview.com/products/macos15/
 enum STIGMapping {
 
-    static let stigVersion = "Apple macOS 15 Sequoia STIG V1R7"
+    static let catalogs = [macOS15]
 
-    static let catalog: [String: [STIGReference]] = [
+    /// The STIG for the macOS this Mac runs, or the closest one Harden has.
+    static var current: ComplianceCatalog<STIGReference> {
+        .select(from: catalogs, for: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+    }
+
+    /// All STIG IDs verified against Apple macOS 15 (Sequoia) STIG V1R7
+    /// via stigaview.com (2026-04-07).
+    static let macOS15 = ComplianceCatalog<STIGReference>(name: "Apple macOS 15 Sequoia STIG V1R7", macOSMajor: 15, rules: [
         // ── System Protection ──────────────────────────────────────
         "system.sip": [
             STIGReference(id: "APPL-15-005001", title: "Ensure System Integrity Protection is enabled", severity: "CAT I"),
@@ -158,5 +163,5 @@ enum STIGMapping {
         "privacy.analytics": [
             STIGReference(id: "APPL-15-002021", title: "Disable sending diagnostic and usage data to Apple", severity: "CAT II"),
         ],
-    ]
+    ])
 }

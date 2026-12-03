@@ -70,7 +70,9 @@ enum AgentMode {
         }
         let wrapper = ExportWrapper(
             device: device, scanDate: scanDate, score: score,
-            totalChecks: checks.count, checks: exported
+            totalChecks: checks.count,
+            stigBenchmark: STIGMapping.current.name, cisBenchmark: CISMapping.current.name,
+            checks: exported
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

@@ -198,7 +198,9 @@ final class SecurityStore {
         let wrapper = ExportWrapper(
             device: device,
             scanDate: lastScanDate ?? Date(), score: score,
-            totalChecks: checks.count, checks: export
+            totalChecks: checks.count,
+            stigBenchmark: STIGMapping.current.name, cisBenchmark: CISMapping.current.name,
+            checks: export
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -268,6 +270,9 @@ struct ExportWrapper: Codable {
     let scanDate: Date
     let score: Int
     let totalChecks: Int
+    /// The benchmarks the STIG and CIS references come from, which depend on this Mac's macOS version.
+    let stigBenchmark: String
+    let cisBenchmark: String
     let checks: [ExportedCheck]
 }
 

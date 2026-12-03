@@ -115,10 +115,12 @@ final class SecurityScanner {
         let allChecks = await firewallChecks + encryptionChecks + systemChecks
             + sharingChecks + authChecks + networkChecks + privacyChecks + appsChecks
 
+        let stig = STIGMapping.current
+        let cis = CISMapping.current
         return allChecks.map { check in
             var enriched = check
-            enriched.stigReferences = STIGMapping.catalog[check.id] ?? []
-            enriched.cisReferences = CISMapping.catalog[check.id] ?? []
+            enriched.stigReferences = stig.rules[check.id] ?? []
+            enriched.cisReferences = cis.rules[check.id] ?? []
             return enriched
         }
     }
