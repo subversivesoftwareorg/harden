@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    # The runner label picks the macOS image; DEVELOPER_DIR picks the Xcode on
+    # it. Keep the Xcode in step with the one releases are built with.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      # Package.swift and the Xcode project list their source files separately,
+      # so build both: a file missing from either one breaks only that build.
+      - name: Build with SwiftPM
+        run: swift build --force-resolved-versions
+
+      - name: Run tests
+        run: swift test
+
+      # The same build the release script makes (Release, arm64 and x86_64),
+      # without code signing.
+      - name: Build the app with Xcode
+        run: |
+          xcodebuild build \
+            -project Harden.xcodeproj \
+            -scheme Harden \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            -disableAutomaticPackageResolution \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO
