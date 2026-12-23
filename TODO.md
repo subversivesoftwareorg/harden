@@ -193,6 +193,6 @@ Map Harden checks to the CIS Apple macOS 15.0 Sequoia Benchmark (v1.1.0), add ne
 - [x] Deep link to System Settings — settingsURL property on SecurityCheck, "Open in System Settings" buttons
 
 ### Infrastructure
-- [ ] CI build verification
+- [x] CI build verification
 - [ ] README.md with screenshots
 - [ ] Apple signing guide (match docs/apple-signing-guide.md from tapped/survey)
