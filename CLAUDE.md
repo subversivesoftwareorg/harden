@@ -165,7 +165,7 @@ See [SUBVERSIVE_MACOS_ARCH.md](../SUBVERSIVE_MACOS_ARCH.md) for the shared Spark
 
 ## STIG Compliance
 
-39 of 93 checks are mapped to 47 unique DISA STIG rules, with one catalog per macOS version: macOS 14 Sonoma (V2R4), macOS 15 Sequoia (V1R8), and macOS 26 Tahoe (V1R4). macOS 27 has no STIG yet and uses the Tahoe catalog. All STIG IDs are verified against DISA's XCCDF files; the macOS 14 and 26 catalogs were translated from the macOS 15 one through NIST mSCP rule IDs. STIG IDs appear as color-coded badges in the All Checks view and are included in JSON exports. See [docs/STIG.md](docs/STIG.md) for the full mapping, coverage analysis, and source attribution.
+39 of 93 checks are mapped to 47 unique DISA STIG rules, with one catalog per macOS version: macOS 14 Sonoma (V2R4), macOS 15 Sequoia (V1R8), macOS 26 Tahoe (V1R4), and macOS 27 (V1R1). Newer macOS versions use the macOS 27 catalog, labeled as the closest available. All STIG IDs are verified against DISA's XCCDF files; the macOS 14 and 26 catalogs were translated from the macOS 15 one through NIST mSCP rule IDs, and the macOS 27 catalog has the same rules as macOS 26, which DISA kept under the same numbers. STIG IDs appear as color-coded badges in the All Checks view and are included in JSON exports. See [docs/STIG.md](docs/STIG.md) for the full mapping, coverage analysis, and source attribution.
 
 ## CIS Benchmark Compliance
 
