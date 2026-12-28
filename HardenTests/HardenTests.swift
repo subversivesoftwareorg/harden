@@ -61,6 +61,27 @@ struct STIGMappingTests {
         #expect(Set(versions).count == versions.count)
     }
 
+    @Test("Every STIG catalog maps the same checks")
+    func sameChecksInEveryCatalog() {
+        let first = STIGMapping.catalogs[0]
+        for catalog in STIGMapping.catalogs.dropFirst() {
+            let keys = Set(catalog.rules.keys), expected = Set(first.rules.keys)
+            #expect(keys == expected,
+                    "\(catalog.name) differs from \(first.name): missing \(expected.subtracting(keys).sorted()), extra \(keys.subtracting(expected).sorted())")
+        }
+    }
+
+    @Test("macOS 27 gets its own STIG catalog, and newer versions fall back to it")
+    func macOS27Catalog() {
+        let for27 = ComplianceCatalog.select(from: STIGMapping.catalogs, for: 27)
+        #expect(for27.macOSMajor == 27)
+        #expect(for27.label(runningMacOS: 27) == for27.name)
+
+        let for28 = ComplianceCatalog.select(from: STIGMapping.catalogs, for: 28)
+        #expect(for28.macOSMajor == 27)
+        #expect(for28.label(runningMacOS: 28) == "\(for27.name) (closest available for macOS 28)")
+    }
+
     @Test("All STIG references have valid fields")
     func referenceFields() {
         for catalog in STIGMapping.catalogs {
